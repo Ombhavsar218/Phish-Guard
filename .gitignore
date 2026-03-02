@@ -82,3 +82,6 @@ Thumbs.db
 # Project specific
 /media/emails/*
 !media/emails/.gitkeep
+
+ML_MODEL_LOGIC.md
+SYSTEM_COMPLETE.md

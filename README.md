@@ -136,12 +136,3 @@ phishing_soc/
 └── phishing_soc/        # Project settings
 ```
 
-## Next Steps
-
-The system is ready for:
-- Email parsing integration
-- ML model integration
-- Real-time threat intelligence lookups
-- Advanced reporting features
-- Email header analysis
-- Attachment scanning

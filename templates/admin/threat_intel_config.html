@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Threat Intel Config - Phishing SOC{% endblock %}
+{% block extra_css %}
+<style>
+    body { background: #f3f4f6; }
+    .navbar { background: white; padding: 16px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 30px; }
+    .navbar-content { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .navbar-brand { font-size: 24px; font-weight: bold; color: #667eea; text-decoration: none; }
+    .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+    .page-title { font-size: 28px; font-weight: bold; color: #374151; margin-bottom: 30px; }
+    .btn-back { padding: 12px 24px; background: #e5e7eb; color: #374151; text-decoration: none; border-radius: 8px; font-weight: 600; }
+    .service-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    .service-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .service-name { font-size: 20px; font-weight: bold; color: #374151; }
+    .service-status { padding: 6px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; }
+    .status-enabled { background: #d1fae5; color: #065f46; }
+    .status-disabled { background: #fee2e2; color: #991b1b; }
+    .service-desc { color: #6b7280; margin-bottom: 20px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; color: #374151; font-weight: 600; font-size: 14px; }
+    .form-group input { width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 8px; }
+    .checkbox-group { display: flex; align-items: center; gap: 10px; }
+    .btn-submit { padding: 10px 24px; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="navbar"><div class="navbar-content"><a href="{% url 'admin_dashboard' %}" class="navbar-brand">🛡️ Phishing SOC - Admin Panel</a></div></div>
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <div class="page-title">🔗 Threat Intelligence Configuration</div>
+        <a href="{% url 'admin_dashboard' %}" class="btn-back">← Back</a>
+    </div>
+    {% for config in configs %}
+    <div class="service-card">
+        <div class="service-header">
+            <div class="service-name">{{ config.service_name }}</div>
+            <span class="service-status {% if config.is_enabled %}status-enabled{% else %}status-disabled{% endif %}">
+                {% if config.is_enabled %}✅ Enabled{% else %}❌ Disabled{% endif %}
+            </span>
+        </div>
+        <div class="service-desc">{{ config.description }}</div>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="service_id" value="{{ config.id }}">
+            <div class="form-group">
+                <label>API Key</label>
+                <input type="password" name="api_key" value="{{ config.api_key }}" placeholder="Enter API key...">
+            </div>
+            <div class="form-group">
+                <label>Endpoint URL</label>
+                <input type="url" value="{{ config.endpoint_url }}" readonly style="background: #f9fafb;">
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" name="is_enabled" id="enabled_{{ config.id }}" {% if config.is_enabled %}checked{% endif %}>
+                <label for="enabled_{{ config.id }}" style="margin: 0;">Enable this service</label>
+            </div>
+            <div style="margin-top: 20px;">
+                <button type="submit" class="btn-submit">Save Configuration</button>
+            </div>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

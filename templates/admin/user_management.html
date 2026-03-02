@@ -1,0 +1,62 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}User Management - Phishing SOC{% endblock %}
+
+{% block page_css %}
+<style>
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+    .page-title { font-size: 28px; font-weight: bold; color: #374151; }
+    .btn-primary { padding: 12px 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; display: inline-block; }
+    .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #f9fafb; }
+    th { padding: 16px; text-align: left; color: #6b7280; font-weight: 600; font-size: 14px; }
+    td { padding: 16px; border-top: 1px solid #f3f4f6; }
+    .badge { padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    .badge-analyst { background: #dbeafe; color: #1e40af; }
+    .badge-admin { background: #fee2e2; color: #991b1b; }
+    .btn-toggle { padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .btn-enable { background: #10b981; color: white; }
+    .btn-disable { background: #ef4444; color: white; }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<div class="page-header">
+    <div class="page-title">👥 User Management</div>
+    <a href="{% url 'create_user' %}" class="btn-primary">+ Create User</a>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>#{{ u.id }}</td>
+                <td>{{ u.username }}</td>
+                <td>{{ u.email }}</td>
+                <td><span class="badge badge-{{ u.role }}">{{ u.get_role_display }}</span></td>
+                <td>{% if u.is_active %}✅ Active{% else %}❌ Disabled{% endif %}</td>
+                <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                <td>
+                    <a href="{% url 'toggle_user_status' u.id %}" class="btn-toggle {% if u.is_active %}btn-disable{% else %}btn-enable{% endif %}">
+                        {% if u.is_active %}Disable{% else %}Enable{% endif %}
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

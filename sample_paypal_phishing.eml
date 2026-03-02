@@ -1,0 +1,67 @@
+From: service@paypal-security.com
+To: victim@example.com
+Subject: Urgent: Your PayPal Account Has Been Limited
+Date: Mon, 1 Mar 2026 10:30:00 +0000
+Message-ID: <abc123@mail.paypal-security.com>
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PayPal Security Alert</title>
+</head>
+<body>
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <div style="background: #0070ba; padding: 20px; text-align: center;">
+            <h1 style="color: white; margin: 0;">PayPal</h1>
+        </div>
+        
+        <div style="padding: 30px; background: #f5f5f5;">
+            <h2 style="color: #d9534f;">⚠️ Urgent Action Required</h2>
+            
+            <p>Dear Valued Customer,</p>
+            
+            <p>We have detected <strong>suspicious activity</strong> on your PayPal account. For your security, we have temporarily <strong>limited your account access</strong>.</p>
+            
+            <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0;">
+                <strong>Account Status:</strong> SUSPENDED<br>
+                <strong>Reason:</strong> Unusual login attempt detected<br>
+                <strong>Action Required:</strong> Verify your identity immediately
+            </div>
+            
+            <p><strong>You must verify your account within 24 hours</strong> or your account will be permanently suspended and all funds will be frozen.</p>
+            
+            <p>To restore full access to your account, please click the button below and confirm your identity:</p>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="http://paypal-verify.tk/secure/login?id=abc123" style="background: #0070ba; color: white; padding: 15px 40px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">
+                    Verify Account Now
+                </a>
+            </div>
+            
+            <p style="color: #d9534f; font-weight: bold;">⏰ Time remaining: 23 hours 45 minutes</p>
+            
+            <p>If you do not verify your account, you will:</p>
+            <ul>
+                <li>Lose access to your PayPal balance ($1,247.89)</li>
+                <li>Be unable to send or receive payments</li>
+                <li>Have your account permanently closed</li>
+            </ul>
+            
+            <p>We apologize for any inconvenience, but this is necessary to protect your account security.</p>
+            
+            <p>Sincerely,<br>
+            <strong>PayPal Security Team</strong></p>
+            
+            <hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;">
+            
+            <p style="font-size: 11px; color: #666;">
+                This is an automated message. Please do not reply to this email.<br>
+                PayPal Inc. | 2211 North First Street | San Jose, CA 95131<br>
+                © 2026 PayPal, Inc. All rights reserved.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

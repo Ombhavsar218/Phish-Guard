@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Analysis Result - Phishing SOC{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: #f3f4f6; }
+    .navbar { background: white; padding: 16px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 30px; }
+    .navbar-content { max-width: 1400px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+    .navbar-brand { font-size: 24px; font-weight: bold; color: #667eea; text-decoration: none; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+    .page-header { background: white; padding: 30px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .page-title { font-size: 28px; font-weight: bold; color: #374151; margin-bottom: 10px; }
+    .page-subtitle { color: #6b7280; }
+    .grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .card { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    .card-title { font-size: 18px; font-weight: bold; color: #374151; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .info-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f3f4f6; }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: #6b7280; font-weight: 600; }
+    .info-value { color: #374151; word-break: break-all; max-width: 60%; text-align: right; }
+    .badge { padding: 6px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; }
+    .badge-pass { background: #d1fae5; color: #065f46; }
+    .badge-fail { background: #fee2e2; color: #991b1b; }
+    .badge-none { background: #e5e7eb; color: #6b7280; }
+    .url-list { list-style: none; padding: 0; }
+    .url-item { background: #f9fafb; padding: 12px; border-radius: 8px; margin-bottom: 10px; word-break: break-all; font-family: monospace; font-size: 13px; }
+    .btn-primary { padding: 12px 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; display: inline-block; }
+    .success-icon { font-size: 48px; margin-bottom: 10px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="navbar">
+    <div class="navbar-content">
+        <a href="{% url 'dashboard' %}" class="navbar-brand">🛡️ Phishing SOC</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <div class="success-icon">✅</div>
+        <div class="page-title">Email Analysis Complete</div>
+        <div class="page-subtitle">Investigation #{{ investigation.id }} - {{ investigation.title }}</div>
+    </div>
+    
+    <div class="grid-layout">
+        <!-- Left Column: Email Metadata -->
+        <div>
+            <div class="card">
+                <div class="card-title">📧 Email Metadata</div>
+                <div class="info-row">
+                    <span class="info-label">From</span>
+                    <span class="info-value">{{ parsed_data.headers.from|default:"N/A" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Sender Email</span>
+                    <span class="info-value">{{ parsed_data.headers.sender_email|default:"N/A" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Reply-To</span>
+                    <span class="info-value">{{ parsed_data.headers.reply_to|default:"N/A" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Subject</span>
+                    <span class="info-value">{{ parsed_data.headers.subject|default:"N/A" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Date</span>
+                    <span class="info-value">{{ parsed_data.headers.date|default:"N/A" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Message-ID</span>
+                    <span class="info-value">{{ parsed_data.headers.message_id|default:"N/A" }}</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">🔍 Authentication Results</div>
+                <div class="info-row">
+                    <span class="info-label">SPF</span>
+                    <span class="info-value">
+                        <span class="badge badge-{{ parsed_data.headers.spf }}">
+                            {% if parsed_data.headers.spf == 'pass' %}✅ PASS
+                            {% elif parsed_data.headers.spf == 'fail' %}❌ FAIL
+                            {% else %}{{ parsed_data.headers.spf|upper }}{% endif %}
+                        </span>
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">DKIM</span>
+                    <span class="info-value">
+                        <span class="badge badge-{{ parsed_data.headers.dkim }}">
+                            {% if parsed_data.headers.dkim == 'pass' %}✅ PASS
+                            {% elif parsed_data.headers.dkim == 'fail' %}❌ FAIL
+                            {% else %}{{ parsed_data.headers.dkim|upper }}{% endif %}
+                        </span>
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">DMARC</span>
+                    <span class="info-value">
+                        <span class="badge badge-{{ parsed_data.headers.dmarc }}">
+                            {% if parsed_data.headers.dmarc == 'pass' %}✅ PASS
+                            {% elif parsed_data.headers.dmarc == 'fail' %}❌ FAIL
+                            {% else %}{{ parsed_data.headers.dmarc|upper }}{% endif %}
+                        </span>
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Origin IP</span>
+                    <span class="info-value">{{ parsed_data.headers.x_originating_ip|default:"Not found" }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column: Extracted Indicators -->
+        <div>
+            <div class="card">
+                <div class="card-title">🎯 Extracted Indicators</div>
+                <div class="info-row">
+                    <span class="info-label">URLs Found</span>
+                    <span class="info-value">{{ parsed_data.metadata.url_count }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Attachments</span>
+                    <span class="info-value">{{ parsed_data.metadata.attachment_count }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Body Length</span>
+                    <span class="info-value">{{ parsed_data.metadata.body_length }} characters</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">IOCs Extracted</span>
+                    <span class="info-value">{{ ioc_count }}</span>
+                </div>
+            </div>
+            
+            {% if parsed_data.urls %}
+            <div class="card">
+                <div class="card-title">🔗 URLs Found in Email</div>
+                <ul class="url-list">
+                    {% for url in parsed_data.urls %}
+                    <li class="url-item">{{ url }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            
+            {% if parsed_data.attachments %}
+            <div class="card">
+                <div class="card-title">📎 Attachments</div>
+                {% for attachment in parsed_data.attachments %}
+                <div class="info-row">
+                    <span class="info-label">{{ attachment.filename }}</span>
+                    <span class="info-value">{{ attachment.content_type }} ({{ attachment.size }} bytes)</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="{% url 'investigation_detail' investigation.pk %}" class="btn-primary">View Full Investigation →</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+
+{% block title %}Investigation #{{ investigation.id }} - PhishGuard{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: #f3f4f6; margin: 0; padding: 0; }
+    .navbar { background: white; padding: 16px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 30px; }
+    .navbar-content { max-width: 100%; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+    .navbar-brand { font-size: 24px; font-weight: bold; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-decoration: none; }
+    .navbar-menu { display: flex; gap: 30px; align-items: center; }
+    .navbar-link { color: #374151; text-decoration: none; font-weight: 500; transition: color 0.3s; }
+    .navbar-link:hover { color: #667eea; }
+    .navbar-link.active { color: #667eea; border-bottom: 2px solid #667eea; padding-bottom: 4px; }
+    .navbar-user { display: flex; align-items: center; gap: 20px; }
+    .user-info { text-align: right; }
+    .user-name { font-weight: 600; color: #374151; }
+    .user-role { font-size: 12px; color: #6b7280; text-transform: uppercase; }
+    .btn-logout { padding: 8px 20px; background: #ef4444; color: white; text-decoration: none; border-radius: 6px; font-size: 14px; transition: background 0.3s; }
+    .btn-logout:hover { background: #dc2626; }
+    
+    .container { max-width: 1400px; margin: 0 auto; padding: 20px; box-sizing: border-box; }
+    .page-header { background: white; padding: 30px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .inv-title { font-size: 28px; font-weight: bold; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 15px; }
+    .inv-meta { display: flex; gap: 20px; flex-wrap: wrap; }
+    .meta-item { display: flex; align-items: center; gap: 8px; color: #6b7280; }
+    .badge { padding: 6px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; }
+    .badge-open { background: #dbeafe; color: #1e40af; }
+    .badge-under_review { background: #fef3c7; color: #92400e; }
+    .badge-confirmed_phishing { background: #fee2e2; color: #991b1b; }
+    .badge-false_positive { background: #d1fae5; color: #065f46; }
+    .badge-closed { background: #e5e7eb; color: #374151; }
+    .badge-low { background: #d1fae5; color: #065f46; }
+    .badge-medium { background: #fef3c7; color: #92400e; }
+    .badge-high { background: #fed7aa; color: #9a3412; }
+    .badge-critical { background: #fee2e2; color: #991b1b; }
+    .grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; }
+    @media (max-width: 1200px) {
+        .grid { grid-template-columns: 1fr; }
+    }
+    .card { background: white; padding: 24px; border-radius: 12px; margin-bottom: 20px; box-sizing: border-box; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .card-title { font-size: 18px; font-weight: bold; color: #374151; margin-bottom: 20px; }
+    .info-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f3f4f6; gap: 20px; }
+    .info-label { color: #6b7280; font-weight: 600; flex-shrink: 0; }
+    .info-value { color: #374151; word-break: break-word; text-align: right; }
+    .btn { padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; display: inline-block; transition: all 0.3s; }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-success { background: #10b981; color: white; }
+    .btn-danger { background: #ef4444; color: white; }
+    .note { background: #f9fafb; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #667eea; }
+    .note-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .note-author { font-weight: 600; color: #374151; }
+    .note-date { color: #9ca3af; font-size: 13px; }
+    .note-text { color: #4b5563; word-break: break-word; }
+    textarea { width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-family: inherit; min-height: 100px; box-sizing: border-box; }
+    select { padding: 10px; border: 2px solid #e5e7eb; border-radius: 8px; width: 100%; box-sizing: border-box; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="navbar">
+    <div class="navbar-content">
+        <a href="{% url 'dashboard' %}" class="navbar-brand">PhishGuard</a>
+        <div class="navbar-user">
+            <div class="user-info">
+                <div class="user-name">{{ user.username }}</div>
+                <div class="user-role">{{ user.get_role_display }}</div>
+            </div>
+            <a href="{% url 'logout' %}" class="btn-logout">Logout</a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <div class="inv-title">{{ investigation.title }}</div>
+        <div class="inv-meta">
+            <div class="meta-item">
+                <span>ID:</span>
+                <strong>#{{ investigation.id }}</strong>
+            </div>
+            <div class="meta-item">
+                <span>Status:</span>
+                <span class="badge badge-{{ investigation.status }}">{{ investigation.get_status_display }}</span>
+            </div>
+            <div class="meta-item">
+                <span>Risk:</span>
+                <span class="badge badge-{{ investigation.risk_level }}">{{ investigation.get_risk_level_display }}</span>
+            </div>
+            <div class="meta-item">
+                <span>Score:</span>
+                <strong>{{ investigation.risk_score }}/100</strong>
+            </div>
+            <div class="meta-item">
+                <span>Created:</span>
+                <span>{{ investigation.created_at|date:"M d, Y H:i" }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="grid">
+        <div>
+            <div class="card">
+                <div class="card-title">Email Analysis</div>
+                {% if investigation.email_content %}
+                <div style="background: #f9fafb; padding: 15px; border-radius: 8px; white-space: pre-wrap; font-family: monospace; font-size: 13px; max-height: 300px; overflow-y: auto;">{{ investigation.email_content }}</div>
+                {% else %}
+                <p style="color: #9ca3af;">No email content provided</p>
+                {% endif %}
+                
+                {% if investigation.suspicious_url %}
+                <div style="margin-top: 20px;">
+                    <strong>Suspicious URL:</strong>
+                    <div style="background: #fef3c7; padding: 10px; border-radius: 6px; margin-top: 8px; word-break: break-all;">
+                        {{ investigation.suspicious_url }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            {% if triggered_rules %}
+            <div class="card">
+                <div class="card-title">Risk Score Breakdown</div>
+                <div style="background: linear-gradient(135deg, {% if investigation.risk_level == 'critical' %}#fee2e2{% elif investigation.risk_level == 'high' %}#fed7aa{% elif investigation.risk_level == 'medium' %}#fef3c7{% else %}#d1fae5{% endif %} 0%, #ffffff 100%); padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+                    <div style="font-size: 48px; font-weight: bold; color: {% if investigation.risk_level == 'critical' %}#991b1b{% elif investigation.risk_level == 'high' %}#9a3412{% elif investigation.risk_level == 'medium' %}#92400e{% else %}#065f46{% endif %};">
+                        {{ investigation.risk_score }}/100
+                    </div>
+                    <div style="font-size: 18px; font-weight: 600; color: #374151; margin-top: 10px;">
+                        {{ investigation.get_risk_level_display|upper }} RISK
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <strong style="color: #374151; display: block; margin-bottom: 10px;">🚨 Triggered Detection Rules ({{ triggered_rules.count }})</strong>
+                    {% for tr in triggered_rules %}
+                    <div style="background: #f9fafb; padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid {% if tr.rule.severity == 'critical' %}#991b1b{% elif tr.rule.severity == 'high' %}#9a3412{% elif tr.rule.severity == 'medium' %}#92400e{% else %}#065f46{% endif %};">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <strong style="color: #374151;">{{ tr.rule.name }}</strong>
+                            <span style="color: #ef4444; font-weight: 600;">+{{ tr.score_contribution }} points</span>
+                        </div>
+                        <div style="color: #6b7280; font-size: 13px;">{{ tr.rule.description }}</div>
+                        <div style="color: #9ca3af; font-size: 12px; margin-top: 5px;">Severity: {{ tr.rule.get_severity_display }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="card">
+                <div class="card-title">Case Management</div>
+                
+                <a href="{% url 'case_management' investigation.pk %}" class="btn btn-primary" style="width: 100%; text-align: center; margin-bottom: 20px; display: block;">
+                    Open Case Management
+                </a>
+                
+                <form method="post" action="{% url 'update_status' investigation.pk %}" style="margin-bottom: 20px;">
+                    {% csrf_token %}
+                    <label style="display: block; margin-bottom: 8px; color: #6b7280; font-weight: 600;">Quick Status Change</label>
+                    <select name="status" style="width: 100%; margin-bottom: 10px;">
+                        {% for value, label in investigation.STATUS_CHOICES %}
+                        <option value="{{ value }}" {% if investigation.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Update Status</button>
+                </form>
+                
+                {% if investigation.assigned_to != user %}
+                <form method="post" action="{% url 'assign_investigation' investigation.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success" style="width: 100%;">Assign to Me</button>
+                </form>
+                {% else %}
+                <div style="background: #d1fae5; color: #065f46; padding: 12px; border-radius: 8px; text-align: center; font-weight: 600;">
+                    ✓ Assigned to You
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="card">
+                <div class="card-title">Indicators of Compromise</div>
+                
+                <a href="{% url 'enrich_investigation' investigation.pk %}" class="btn btn-primary" style="width: 100%; text-align: center; margin-bottom: 20px; display: block; background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                    🔗 Run Threat Intel Check
+                </a>
+                
+                {% if iocs %}
+                {% for ioc in iocs %}
+                <div style="background: #f9fafb; padding: 12px; border-radius: 8px; margin-bottom: 10px;">
+                    <div style="font-weight: 600; color: #374151; margin-bottom: 4px;">{{ ioc.get_ioc_type_display }}</div>
+                    <div style="color: #6b7280; font-size: 13px; word-break: break-all;">{{ ioc.value }}</div>
+                    {% if ioc.description %}
+                    <div style="color: #9ca3af; font-size: 12px; margin-top: 4px;">{{ ioc.description }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <a href="{% url 'export_iocs' investigation.pk %}" class="btn btn-primary" style="width: 100%; text-align: center; margin-top: 10px;">📥 Export IOCs (CSV)</a>
+                {% else %}
+                <p style="color: #9ca3af; margin-bottom: 15px;">No IOCs extracted yet</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div>
+            <div class="card" style="height: 380px; display: flex; flex-direction: column;">
+                <div class="card-title">Authentication Results</div>
+                <div style="flex: 1; overflow-y: auto;">
+                    <div class="info-row">
+                        <span class="info-label">Sender Email</span>
+                        <span class="info-value">{{ investigation.sender_email|default:"Not analyzed" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Sender IP</span>
+                        <span class="info-value">{{ investigation.sender_ip|default:"Not analyzed" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">SPF Result</span>
+                        <span class="info-value">{{ investigation.spf_result|default:"Not analyzed" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">DKIM Result</span>
+                        <span class="info-value">{{ investigation.dkim_result|default:"Not analyzed" }}</span>
+                    </div>
+                    <div class="info-row" style="border-bottom: none;">
+                        <span class="info-label">DMARC Result</span>
+                        <span class="info-value">{{ investigation.dmarc_result|default:"Not analyzed" }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            {% if ml_prediction %}
+            <div class="card">
+                <div class="card-title">ML Prediction</div>
+                <div style="background: linear-gradient(135deg, {% if ml_prediction.prediction == 'phishing' %}#fee2e2{% elif ml_prediction.prediction == 'suspicious' %}#fef3c7{% else %}#d1fae5{% endif %} 0%, #ffffff 100%); padding: 20px; border-radius: 8px; text-align: center;">
+                    <div style="font-size: 36px; font-weight: bold; color: {% if ml_prediction.prediction == 'phishing' %}#991b1b{% elif ml_prediction.prediction == 'suspicious' %}#92400e{% else %}#065f46{% endif %};">
+                        {{ ml_prediction.confidence }}%
+                    </div>
+                    <div style="font-size: 16px; font-weight: 600; color: #374151; margin-top: 10px; text-transform: uppercase;">
+                        {{ ml_prediction.prediction }}
+                    </div>
+                    <div style="font-size: 12px; color: #9ca3af; margin-top: 5px;">Model v{{ ml_prediction.model_version }}</div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="card">
+                <div class="card-title">Investigation Notes</div>
+                {% for note in notes %}
+                <div class="note">
+                    <div class="note-header">
+                        <span class="note-author">{{ note.user.username }}</span>
+                        <span class="note-date">{{ note.created_at|date:"M d, Y H:i" }}</span>
+                    </div>
+                    <div class="note-text">{{ note.note }}</div>
+                </div>
+                {% empty %}
+                <p style="color: #9ca3af; margin-bottom: 20px;">No notes yet</p>
+                {% endfor %}
+                
+                <form method="post" action="{% url 'add_note' investigation.pk %}">
+                    {% csrf_token %}
+                    <textarea name="note" placeholder="Add investigation note..." required></textarea>
+                    <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Add Note</button>
+                </form>
+            </div>
+            
+            <div class="card" style="height: 345px; display: flex; flex-direction: column;">
+                <div class="card-title">Add IOC Manually</div>
+                <form method="post" action="{% url 'add_ioc' investigation.pk %}" style="flex: 1; display: flex; flex-direction: column;">
+                    {% csrf_token %}
+                    <select name="ioc_type" style="width: 100%; padding: 8px; border: 2px solid #e5e7eb; border-radius: 6px; margin-bottom: 10px;">
+                        <option value="ip">IP Address</option>
+                        <option value="domain">Domain</option>
+                        <option value="url">URL</option>
+                        <option value="email">Email Address</option>
+                        <option value="hash">File Hash</option>
+                    </select>
+                    <input type="text" name="value" placeholder="IOC value..." required style="width: 100%; padding: 8px; border: 2px solid #e5e7eb; border-radius: 6px; margin-bottom: 10px;">
+                    <input type="text" name="description" placeholder="Description (optional)" style="width: 100%; padding: 8px; border: 2px solid #e5e7eb; border-radius: 6px; margin-bottom: 10px;">
+                    <button type="submit" class="btn btn-success" style="width: 100%; margin-top: auto;">Add IOC</button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">Investigation Info</div>
+                <div class="info-row">
+                    <span class="info-label">Created By</span>
+                    <span class="info-value">{{ investigation.created_by.username }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Assigned To</span>
+                    <span class="info-value">{{ investigation.assigned_to.username|default:"Unassigned" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Created</span>
+                    <span class="info-value">{{ investigation.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+                <div class="info-row" style="border-bottom: none;">
+                    <span class="info-label">Last Updated</span>
+                    <span class="info-value">{{ investigation.updated_at|date:"M d, Y H:i" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

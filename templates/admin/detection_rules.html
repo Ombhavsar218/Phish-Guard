@@ -1,0 +1,49 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Detection Rules - Phishing SOC{% endblock %}
+{% block page_css %}
+<style>
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+    .page-title { font-size: 28px; font-weight: bold; color: #374151; }
+    .btn-primary { padding: 12px 24px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; display: inline-block; }
+    .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #f9fafb; }
+    th { padding: 16px; text-align: left; color: #6b7280; font-weight: 600; font-size: 14px; }
+    td { padding: 16px; border-top: 1px solid #f3f4f6; }
+    .badge { padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    .badge-low { background: #d1fae5; color: #065f46; }
+    .badge-medium { background: #fef3c7; color: #92400e; }
+    .badge-high { background: #fed7aa; color: #9a3412; }
+    .badge-critical { background: #fee2e2; color: #991b1b; }
+    .btn-toggle { padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .btn-enable { background: #10b981; color: white; }
+    .btn-disable { background: #ef4444; color: white; }
+</style>
+{% endblock %}
+{% block admin_content %}
+<div class="page-header">
+    <div class="page-title">🎯 Detection Rules</div>
+    <a href="{% url 'create_detection_rule' %}" class="btn-primary">+ Create Rule</a>
+</div>
+<div class="card">
+    <table>
+        <thead>
+            <tr><th>Name</th><th>Severity</th><th>Score Weight</th><th>Triggers</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for rule in rules %}
+            <tr>
+                <td><strong>{{ rule.name }}</strong><br><small style="color: #6b7280;">{{ rule.description|truncatechars:60 }}</small></td>
+                <td><span class="badge badge-{{ rule.severity }}">{{ rule.get_severity_display }}</span></td>
+                <td>+{{ rule.score_weight }}</td>
+                <td>{{ rule.trigger_count }}</td>
+                <td>{% if rule.is_enabled %}✅ Enabled{% else %}❌ Disabled{% endif %}</td>
+                <td><a href="{% url 'toggle_rule' rule.id %}" class="btn-toggle {% if rule.is_enabled %}btn-disable{% else %}btn-enable{% endif %}">{% if rule.is_enabled %}Disable{% else %}Enable{% endif %}</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" style="text-align: center; padding: 40px; color: #9ca3af;">No detection rules yet. Create your first rule!</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

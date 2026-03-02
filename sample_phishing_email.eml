@@ -1,0 +1,33 @@
+From: "PayPal Security" <security@paypa1-verify.tk>
+To: victim@company.com
+Subject: Urgent: Verify Your Account Now
+Date: Sat, 28 Feb 2026 16:02:27 +0000
+Message-ID: <abc123@paypa1-verify.tk>
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Return-Path: <bounce@suspicious-server.ml>
+X-Originating-IP: [185.220.101.45]
+Authentication-Results: mx.google.com;
+       spf=fail (google.com: domain of security@paypa1-verify.tk does not designate 185.220.101.45 as permitted sender) smtp.mailfrom=security@paypa1-verify.tk;
+       dkim=fail header.i=@paypa1-verify.tk;
+       dmarc=fail (p=NONE sp=NONE dis=NONE) header.from=paypa1-verify.tk
+Received: from suspicious-server.ml ([185.220.101.45])
+        by mx.google.com with ESMTP id abc123
+        for <victim@company.com>; Sat, 28 Feb 2026 16:02:27 +0000
+
+<html>
+<body>
+<h2>PayPal Account Verification Required</h2>
+<p>Dear Valued Customer,</p>
+<p>We have detected unusual activity on your PayPal account. For your security, we need you to verify your account immediately.</p>
+<p><strong>URGENT ACTION REQUIRED:</strong> Your account will be suspended within 24 hours if you do not verify.</p>
+<p>Please click the link below to verify your account:</p>
+<p><a href="http://paypa1-verify.tk/login.php?session=abc123">Click Here to Verify Account</a></p>
+<p>Or copy this link: http://paypa1-verify.tk/login.php?session=abc123</p>
+<p>If you do not verify within 24 hours, your account will be permanently suspended.</p>
+<p>Thank you for your immediate attention to this matter.</p>
+<p>PayPal Security Team<br>
+Email: security@paypal.com<br>
+Phone: 1-888-221-1161</p>
+</body>
+</html>

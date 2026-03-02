@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Create User - Phishing SOC{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: #f3f4f6; }
+    .navbar { background: white; padding: 16px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 30px; }
+    .navbar-content { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .navbar-brand { font-size: 24px; font-weight: bold; color: #667eea; text-decoration: none; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .form-card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .form-title { font-size: 24px; font-weight: bold; color: #374151; margin-bottom: 30px; }
+    .form-group { margin-bottom: 24px; }
+    .form-group label { display: block; margin-bottom: 8px; color: #374151; font-weight: 600; font-size: 14px; }
+    .form-group input, .form-group select { width: 100%; padding: 12px 16px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px; }
+    .btn-submit { padding: 14px 32px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .btn-cancel { padding: 14px 32px; background: #e5e7eb; color: #374151; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; text-decoration: none; display: inline-block; margin-left: 10px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="navbar">
+    <div class="navbar-content">
+        <a href="{% url 'admin_dashboard' %}" class="navbar-brand">🛡️ Phishing SOC - Admin Panel</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="form-card">
+        <div class="form-title">👤 Create New User</div>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="username">Username *</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password *</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="role">Role *</label>
+                <select id="role" name="role" required>
+                    <option value="analyst">Analyst</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+            
+            <div>
+                <button type="submit" class="btn-submit">Create User</button>
+                <a href="{% url 'user_management' %}" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}Investigations - PhishGuard{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: #f3f4f6; margin: 0; padding: 0; }
+    .layout { display: flex; min-height: 100vh; }
+    
+    /* Sidebar */
+    .sidebar { width: 260px; background: white; color: #374151; position: fixed; height: 100vh; overflow-y: auto; box-shadow: 2px 0 10px rgba(0,0,0,0.08); border-right: 1px solid #e5e7eb; }
+    .sidebar-header { padding: 24px 20px; border-bottom: 1px solid #e5e7eb; }
+    .sidebar-brand { font-size: 22px; font-weight: bold; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 32px; height: 32px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 18px; }
+    .sidebar-menu { padding: 20px 0; }
+    .menu-item { display: flex; align-items: center; gap: 12px; padding: 14px 20px; color: #6b7280; text-decoration: none; transition: all 0.3s; border-left: 4px solid transparent; }
+    .menu-item:hover { background: #f9fafb; color: #667eea; }
+    .menu-item.active { background: linear-gradient(90deg, rgba(102, 126, 234, 0.1) 0%, transparent 100%); color: #667eea; border-left-color: #667eea; font-weight: 600; }
+    .menu-icon { font-size: 20px; width: 24px; text-align: center; }
+    .sidebar-footer { position: absolute; bottom: 0; width: 100%; padding: 20px; border-top: 1px solid #e5e7eb; background: #f9fafb; }
+    .user-info { margin-bottom: 15px; }
+    .user-name { font-weight: 600; font-size: 14px; color: #374151; }
+    .user-role { font-size: 11px; color: #9ca3af; text-transform: uppercase; margin-top: 4px; }
+    .btn-logout { display: block; width: 100%; padding: 10px; background: #ef4444; color: white; text-decoration: none; border-radius: 6px; text-align: center; font-size: 14px; font-weight: 600; transition: background 0.3s; }
+    .btn-logout:hover { background: #dc2626; }
+    
+    /* Main Content */
+    .main-content { margin-left: 260px; flex: 1; padding: 30px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; background: white; padding: 24px 30px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .page-title { font-size: 28px; font-weight: bold; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .btn-primary { padding: 12px 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; display: inline-block; }
+    .filters { background: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; display: flex; gap: 15px; }
+    .filter-group { flex: 1; }
+    .filter-group label { display: block; margin-bottom: 8px; color: #6b7280; font-size: 14px; font-weight: 600; }
+    .filter-group select { width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 8px; }
+    .investigations-table { background: white; border-radius: 12px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #f9fafb; }
+    th { padding: 16px; text-align: left; color: #6b7280; font-weight: 600; font-size: 14px; }
+    td { padding: 16px; border-top: 1px solid #f3f4f6; }
+    .badge { padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    .badge-open { background: #dbeafe; color: #1e40af; }
+    .badge-under_review { background: #fef3c7; color: #92400e; }
+    .badge-confirmed_phishing { background: #fee2e2; color: #991b1b; }
+    .badge-false_positive { background: #d1fae5; color: #065f46; }
+    .badge-closed { background: #e5e7eb; color: #374151; }
+    .badge-low { background: #d1fae5; color: #065f46; }
+    .badge-medium { background: #fef3c7; color: #92400e; }
+    .badge-high { background: #fed7aa; color: #9a3412; }
+    .badge-critical { background: #fee2e2; color: #991b1b; }
+    .view-link { color: #667eea; text-decoration: none; font-weight: 600; }
+    .action-buttons { display: flex; gap: 8px; align-items: center; }
+    .action-btn { padding: 6px; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; display: inline-flex; align-items: center; border: none; background: transparent; cursor: pointer; }
+    .action-btn svg { width: 20px; height: 20px; }
+    .action-btn-view { color: #667eea; }
+    .action-btn-view:hover { color: #5568d3; background: #f3f4f6; }
+    .action-btn-delete { color: #ef4444; }
+    .action-btn-delete:hover { color: #dc2626; background: #f3f4f6; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="layout">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'dashboard' %}" class="sidebar-brand">
+                <span class="brand-icon">PG</span>
+                <span>PhishGuard</span>
+            </a>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="{% url 'dashboard' %}" class="menu-item">
+                <svg class="menu-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                </svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="{% url 'investigation_list' %}" class="menu-item active">
+                <svg class="menu-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span>Investigations</span>
+            </a>
+            <a href="{% url 'create_investigation' %}" class="menu-item">
+                <svg class="menu-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                <span>New Case</span>
+            </a>
+        </div>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-name">{{ user.username }}</div>
+                <div class="user-role">{{ user.get_role_display }}</div>
+            </div>
+            <a href="{% url 'logout' %}" class="btn-logout">Logout</a>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+    <div class="page-header">
+        <div class="page-title">All Investigations</div>
+        <a href="{% url 'create_investigation' %}" class="btn-primary">+ New Investigation</a>
+    </div>
+    
+    <div class="filters">
+        <div class="filter-group">
+            <label>Status</label>
+            <select onchange="window.location.href='?status=' + this.value">
+                <option value="">All Statuses</option>
+                {% for value, label in status_choices %}
+                <option value="{{ value }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Risk Level</label>
+            <select onchange="window.location.href='?risk=' + this.value">
+                <option value="">All Risk Levels</option>
+                {% for value, label in risk_choices %}
+                <option value="{{ value }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    
+    <div class="investigations-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Risk Level</th>
+                    <th>Risk Score</th>
+                    <th>Assigned To</th>
+                    <th>Created</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inv in investigations %}
+                <tr>
+                    <td>#{{ inv.id }}</td>
+                    <td>{{ inv.title }}</td>
+                    <td><span class="badge badge-{{ inv.status }}">{{ inv.get_status_display }}</span></td>
+                    <td><span class="badge badge-{{ inv.risk_level }}">{{ inv.get_risk_level_display }}</span></td>
+                    <td>{{ inv.risk_score }}/100</td>
+                    <td>{{ inv.assigned_to.username|default:"Unassigned" }}</td>
+                    <td>{{ inv.created_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'investigation_detail' inv.pk %}" class="action-btn action-btn-view" title="View Details">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </a>
+                            <form method="post" action="{% url 'delete_investigation' inv.pk %}" style="margin: 0;" onsubmit="return confirm('Are you sure you want to delete this investigation?');">
+                                {% csrf_token %}
+                                <button type="submit" class="action-btn action-btn-delete" title="Delete Investigation">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 40px; color: #9ca3af;">
+                        No investigations found. Create your first investigation!
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    </div> <!-- End main-content -->
+</div> <!-- End layout -->
+{% endblock %}

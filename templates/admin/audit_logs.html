@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Audit Logs - Phishing SOC{% endblock %}
+{% block extra_css %}
+<style>
+    body { background: #f3f4f6; }
+    .navbar { background: white; padding: 16px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 30px; }
+    .navbar-content { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .navbar-brand { font-size: 24px; font-weight: bold; color: #667eea; text-decoration: none; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+    .page-title { font-size: 28px; font-weight: bold; color: #374151; }
+    .btn-back { padding: 10px 20px; background: #e5e7eb; color: #374151; text-decoration: none; border-radius: 8px; font-weight: 600; }
+    .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #f9fafb; }
+    th { padding: 16px; text-align: left; color: #6b7280; font-weight: 600; font-size: 14px; }
+    td { padding: 16px; border-top: 1px solid #f3f4f6; font-size: 14px; }
+    .badge { padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    .badge-user_created { background: #d1fae5; color: #065f46; }
+    .badge-user_disabled { background: #fee2e2; color: #991b1b; }
+    .badge-user_enabled { background: #d1fae5; color: #065f46; }
+    .badge-config_changed { background: #fef3c7; color: #92400e; }
+    .badge-rule_created { background: #dbeafe; color: #1e40af; }
+    .badge-rule_modified { background: #fef3c7; color: #92400e; }
+    .badge-case_closed { background: #e5e7eb; color: #374151; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="navbar"><div class="navbar-content"><a href="{% url 'admin_dashboard' %}" class="navbar-brand">🛡️ Phishing SOC - Admin Panel</a></div></div>
+<div class="container">
+    <div class="page-header">
+        <div class="page-title">📋 Audit Logs</div>
+        <a href="{% url 'admin_dashboard' %}" class="btn-back">← Back</a>
+    </div>
+    <div class="card">
+        <table>
+            <thead>
+                <tr><th>Timestamp</th><th>User</th><th>Action</th><th>Target</th><th>Details</th></tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.timestamp|date:"M d, Y H:i:s" }}</td>
+                    <td><strong>{{ log.user.username|default:"System" }}</strong></td>
+                    <td><span class="badge badge-{{ log.action }}">{{ log.get_action_display }}</span></td>
+                    <td>{{ log.target_type }} #{{ log.target_id|default:"-" }}</td>
+                    <td style="color: #6b7280;">{{ log.details|truncatechars:80 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" style="text-align: center; padding: 40px; color: #9ca3af;">No audit logs yet</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

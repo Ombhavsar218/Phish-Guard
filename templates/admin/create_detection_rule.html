@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Create Detection Rule - Phishing SOC{% endblock %}
+{% block extra_css %}
+<style>
+    body { background: #f3f4f6; }
+    .navbar { background: white; padding: 16px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 30px; }
+    .navbar-content { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .navbar-brand { font-size: 24px; font-weight: bold; color: #667eea; text-decoration: none; }
+    .container { max-width: 700px; margin: 0 auto; padding: 20px; }
+    .form-card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .form-title { font-size: 24px; font-weight: bold; color: #374151; margin-bottom: 30px; }
+    .form-group { margin-bottom: 24px; }
+    .form-group label { display: block; margin-bottom: 8px; color: #374151; font-weight: 600; font-size: 14px; }
+    .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px 16px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px; font-family: inherit; }
+    .form-group textarea { min-height: 100px; }
+    .btn-submit { padding: 14px 32px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .btn-cancel { padding: 14px 32px; background: #e5e7eb; color: #374151; text-decoration: none; border-radius: 8px; font-size: 16px; font-weight: 600; display: inline-block; margin-left: 10px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="navbar"><div class="navbar-content"><a href="{% url 'admin_dashboard' %}" class="navbar-brand">🛡️ Phishing SOC - Admin Panel</a></div></div>
+<div class="container">
+    <div class="form-card">
+        <div class="form-title">🎯 Create Detection Rule</div>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="name">Rule Name *</label>
+                <input type="text" id="name" name="name" required placeholder="e.g., Urgent Action Required">
+            </div>
+            <div class="form-group">
+                <label for="description">Description *</label>
+                <textarea id="description" name="description" required placeholder="Describe what this rule detects..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="pattern">Detection Pattern *</label>
+                <input type="text" id="pattern" name="pattern" required placeholder="e.g., urgent|verify|suspend|click here">
+            </div>
+            <div class="form-group">
+                <label for="severity">Severity *</label>
+                <select id="severity" name="severity" required>
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                    <option value="critical">Critical</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="score_weight">Score Weight *</label>
+                <input type="number" id="score_weight" name="score_weight" value="10" required min="1" max="100">
+            </div>
+            <div>
+                <button type="submit" class="btn-submit">Create Rule</button>
+                <a href="{% url 'detection_rules' %}" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
